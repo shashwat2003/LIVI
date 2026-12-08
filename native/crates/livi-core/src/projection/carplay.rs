@@ -576,7 +576,9 @@ fn aa_config(
         main: main_mm(cfg, panels, screen).map(|m| m.0 as f64),
         cluster: cluster_mm(cfg, panels).map(|m| m.0 as f64),
     };
-    let known = |a: &str| (a != hwaddr::FALLBACK).then(|| a.to_string());
+    // On Android the accessory id stands in for a hidden adapter address; a phone told it tries
+    // to pair with a device that does not exist, so AA hears no address instead
+    let known = |a: &str| (a != hwaddr::FALLBACK && a != addresses.accessory).then(|| a.to_string());
     let addresses = AaAddresses {
         bt_mac: known(&addresses.bt_mac),
         wifi_bssid: known(&addresses.wifi_bssid),

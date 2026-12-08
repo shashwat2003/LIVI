@@ -36,7 +36,6 @@ import android.view.ViewGroup;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.view.WindowManager;
-import android.window.OnBackInvokedDispatcher;
 import android.widget.FrameLayout;
 import java.io.File;
 import java.io.FileInputStream;
@@ -101,16 +100,6 @@ public class LiviActivity extends NativeActivity {
         screen(width, height, width / metrics.xdpi * MM_PER_INCH, height / metrics.ydpi * MM_PER_INCH);
         bluetoothAddress(LiviBluetooth.address(this));
         super.onCreate(state);
-        // Gesture back skips dispatchKeyEvent and would finish the activity, while projection runs on
-        // in the process and keeps drawing into the dead window's planes: a black screen on return
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
-                    OnBackInvokedDispatcher.PRIORITY_DEFAULT,
-                    () -> {
-                        key(KeyEvent.KEYCODE_BACK, 0, 0, true, false);
-                        key(KeyEvent.KEYCODE_BACK, 0, 0, false, false);
-                    });
-        }
         LiviNight.start(this);
         getWindow().setFormat(PixelFormat.TRANSLUCENT);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
@@ -131,6 +120,9 @@ public class LiviActivity extends NativeActivity {
         LiviLocation.start(this);
         stage = new FrameLayout(this);
         stage.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+            // AA keeps its rail and buttons at the edges, where the back swipe would swallow taps;
+            // Android caps this at 200dp per edge unless kiosk hides the navigation bar
+            v.setSystemGestureExclusionRects(Arrays.asList(new Rect(0, 0, r - l, b - t)));
             for (int i = 0; i < planes.size(); i++) {
                 place(planes.valueAt(i));
             }
@@ -476,6 +468,13 @@ public class LiviActivity extends NativeActivity {
         return keyCode == KeyEvent.KEYCODE_VOLUME_UP
                 || keyCode == KeyEvent.KEYCODE_VOLUME_DOWN
                 || keyCode == KeyEvent.KEYCODE_VOLUME_MUTE;
+    }
+
+    // Slint finishes the activity on an unhandled back, but projection runs on in the process and
+    // keeps drawing into the dead window's planes: a black screen when LIVI is opened again
+    @Override
+    public void finish() {
+        moveTaskToBack(true);
     }
 
     @Override
