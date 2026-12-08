@@ -10,14 +10,12 @@ import android.app.admin.DevicePolicyManager;
 import android.content.ComponentName;
 import android.content.Intent;
 import android.content.IntentFilter;
-import android.os.BatteryManager;
-import android.provider.Settings;
 import android.util.Log;
 
 /**
  * Kiosk head unit without root: once made device owner over adb
  * ({@code dpm set-device-owner dev.fio.livi/.LiviAdmin}), LIVI is the home screen,
- * grants its own permissions, skips the lock screen and keeps the screen on while powered.
+ * grants its own permissions and skips the lock screen.
  */
 public class LiviAdmin extends DeviceAdminReceiver {
     static void apply(Activity activity) {
@@ -29,10 +27,6 @@ public class LiviAdmin extends DeviceAdminReceiver {
         try {
             dpm.setPermissionPolicy(admin, DevicePolicyManager.PERMISSION_POLICY_AUTO_GRANT);
             dpm.setKeyguardDisabled(admin, true);
-            dpm.setGlobalSetting(admin, Settings.Global.STAY_ON_WHILE_PLUGGED_IN, String.valueOf(
-                    BatteryManager.BATTERY_PLUGGED_AC
-                            | BatteryManager.BATTERY_PLUGGED_USB
-                            | BatteryManager.BATTERY_PLUGGED_WIRELESS));
             IntentFilter home = new IntentFilter(Intent.ACTION_MAIN);
             home.addCategory(Intent.CATEGORY_HOME);
             home.addCategory(Intent.CATEGORY_DEFAULT);
