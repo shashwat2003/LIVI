@@ -36,6 +36,7 @@ import android.view.ViewGroup;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.view.WindowManager;
+import android.window.OnBackInvokedDispatcher;
 import android.widget.FrameLayout;
 import java.io.File;
 import java.io.FileInputStream;
@@ -100,6 +101,16 @@ public class LiviActivity extends NativeActivity {
         screen(width, height, width / metrics.xdpi * MM_PER_INCH, height / metrics.ydpi * MM_PER_INCH);
         bluetoothAddress(LiviBluetooth.address(this));
         super.onCreate(state);
+        // Gesture back skips dispatchKeyEvent and would finish the activity, while projection runs on
+        // in the process and keeps drawing into the dead window's planes: a black screen on return
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                    OnBackInvokedDispatcher.PRIORITY_DEFAULT,
+                    () -> {
+                        key(KeyEvent.KEYCODE_BACK, 0, 0, true, false);
+                        key(KeyEvent.KEYCODE_BACK, 0, 0, false, false);
+                    });
+        }
         LiviNight.start(this);
         getWindow().setFormat(PixelFormat.TRANSLUCENT);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);

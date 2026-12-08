@@ -13,6 +13,7 @@
     "clusterVideo": "Cluster Video",
     "connections": "Connections",
     "carName": "Car Name",
+    "btAddress": "Bluetooth Address",
     "uiName": "UI Name",
     "autoConnect": "Auto Connect",
     "wifi": "Wi-Fi",

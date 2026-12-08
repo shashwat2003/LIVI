@@ -310,6 +310,10 @@ fn connections() -> Node {
             .options_from(OptionSource::BtAdapters)
             .on_pick(OnPick::SwitchDongleOn(Radio::Bt))
             .page(Label::new("settings.btAdapter", "Bluetooth Interface")),
+            Node::text(Label::new("settings.btAddress", "Bluetooth Address"), "btAddress")
+                .icon("btInterface")
+                .display_value()
+                .page(Label::new("settings.btAddress", "Bluetooth Address")),
             Node::checkbox(
                 Label::new("settings.pairingEnabled", "Allow Pairing"),
                 "pairingEnabled",

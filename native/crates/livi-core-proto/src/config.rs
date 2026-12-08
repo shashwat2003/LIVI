@@ -85,6 +85,8 @@ pub struct Config {
     pub display_brightness: f64,
     pub display_brightness_auto: bool,
     pub car_name: String,
+    #[serde(default)]
+    pub bt_address: String,
     pub oem_name: String,
     pub hand: HandDriveType,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -767,6 +769,7 @@ pub fn defaults() -> Config {
         display_brightness: 1.0,
         display_brightness_auto: true,
         car_name: "LIVI".into(),
+        bt_address: String::new(),
         oem_name: "LIVI".into(),
         hand: HandDriveType::Lhd,
         car_type: Some(CarType::Gasoline),

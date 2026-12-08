@@ -35,6 +35,16 @@ pub fn android_bt_mac() -> Option<String> {
     None
 }
 
+/// Android hides the adapter's own address from apps, so one typed into the settings wins.
+pub fn android_bt_mac_or(typed: &str) -> Option<String> {
+    let typed = typed.trim().to_uppercase();
+    if is_mac(&typed) {
+        Some(typed)
+    } else {
+        android_bt_mac()
+    }
+}
+
 fn is_mac(s: &str) -> bool {
     let parts: Vec<&str> = s.split(':').collect();
     parts.len() == 6
@@ -254,6 +264,16 @@ mod tests {
         assert!(!is_mac("aa:bb:cc:dd:ee"));
         assert!(!is_mac("aa:bb:cc:dd:ee:fg"));
         assert!(!is_mac("aab:b:cc:dd:ee:ff"));
+    }
+
+    #[test]
+    fn a_typed_bluetooth_address_wins_when_it_is_a_mac() {
+        assert_eq!(
+            android_bt_mac_or(" 02:11:22:33:44:55 ").as_deref(),
+            Some("02:11:22:33:44:55")
+        );
+        assert_eq!(android_bt_mac_or(""), android_bt_mac());
+        assert_eq!(android_bt_mac_or("02:11:22"), android_bt_mac());
     }
 
     #[test]

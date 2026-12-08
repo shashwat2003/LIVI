@@ -691,19 +691,19 @@ impl ConfigSource {
         watch::Receiver<AaConfig>,
     ) {
         println!("[core] CarPlay accessory {accessory}");
+        let (cfg, cluster) = {
+            let s = state.borrow();
+            (s.config.clone(), s.cluster.theme.clone())
+        };
         let addresses = Addresses {
             accessory: accessory.clone(),
             wifi_bssid: hwaddr::FALLBACK.into(),
             bt_mac: if cfg!(target_os = "android") {
-                hwaddr::android_bt_mac().unwrap_or_else(|| accessory.clone())
+                hwaddr::android_bt_mac_or(&cfg.bt_address).unwrap_or_else(|| accessory.clone())
             } else {
                 hwaddr::FALLBACK.into()
             },
             access_point: None,
-        };
-        let (cfg, cluster) = {
-            let s = state.borrow();
-            (s.config.clone(), s.cluster.theme.clone())
         };
         let screen = host::screen_panel();
         let images = Images::new(images);
@@ -757,7 +757,7 @@ impl ConfigSource {
                 bt_mac: if cfg!(target_os = "android")
                     && cfg.bt_adapter != livi_link_host::link::CHOICE
                 {
-                    hwaddr::android_bt_mac().unwrap_or_else(|| self.accessory.clone())
+                    hwaddr::android_bt_mac_or(&cfg.bt_address).unwrap_or_else(|| self.accessory.clone())
                 } else {
                     remembered(
                         &mut told,

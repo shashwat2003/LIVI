@@ -13,6 +13,7 @@
     "clusterVideo": "仪表视频",
     "connections": "连接",
     "carName": "车辆名称",
+    "btAddress": "蓝牙地址",
     "uiName": "界面名称",
     "autoConnect": "自动连接",
     "wifi": "Wi-Fi",

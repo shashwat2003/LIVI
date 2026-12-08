@@ -70,6 +70,7 @@ const RESTART: &[&str] = &[
     "disableAudioOutput",
     "autoConn",
     "carName",
+    "btAddress",
     "oemName",
     "wifiPassword",
     "samplingFrequency",
