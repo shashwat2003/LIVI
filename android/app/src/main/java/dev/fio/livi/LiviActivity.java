@@ -116,6 +116,7 @@ public class LiviActivity extends NativeActivity {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.CINNAMON_BUN) {
             wanted.add("android.permission.ACCESS_LOCAL_NETWORK");
         }
+        LiviAdmin.apply(this);
         requestPermissions(wanted.toArray(new String[0]), PERMISSIONS_REQUEST);
         LiviLocation.start(this);
         stage = new FrameLayout(this);
